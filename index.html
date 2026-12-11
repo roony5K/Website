@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClipFetch — Video & Audio Downloader (Netlify Ready)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .glass-card {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+  <!-- Ambient Background -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden">
+    <div class="absolute -top-36 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-emerald-500/15 blur-3xl"></div>
+    <div class="absolute bottom-0 right-0 h-80 w-80 rounded-full bg-cyan-500/10 blur-3xl"></div>
+  </div>
+
+  <div class="relative mx-auto max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
+    <!-- Header -->
+    <header class="mb-8 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-400 to-cyan-500 text-slate-950 shadow-lg shadow-emerald-500/20">
+          <i data-lucide="download" class="h-5 w-5 stroke-[2.5]"></i>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-xl font-bold tracking-tight text-white sm:text-2xl">ClipFetch</h1>
+            <span class="inline-flex items-center gap-1 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-medium text-emerald-300">
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+              Netlify Ready
+            </span>
+          </div>
+          <p class="text-xs text-slate-400 sm:text-sm">Download platform & direct videos with full audio</p>
+        </div>
+      </div>
+
+      <button id="open-setup-btn" type="button" class="inline-flex items-center gap-2 rounded-lg border border-slate-700/80 bg-slate-900/80 px-3.5 py-2 text-xs font-medium text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800 sm:text-sm">
+        <i data-lucide="server" class="h-4 w-4 text-emerald-400"></i>
+        <span>Netlify Setup</span>
+      </button>
+    </header>
+
+    <!-- Main Downloader Card -->
+    <main class="space-y-6">
+      <section class="glass-card rounded-2xl border border-slate-800/90 p-5 shadow-2xl sm:p-7">
+        <form id="download-form" class="space-y-5">
+          <!-- URL Input -->
+          <div>
+            <div class="mb-2 flex items-center justify-between">
+              <label for="video-url" class="text-sm font-medium text-slate-200">Video or Platform Link</label>
+              <span id="platform-badge" class="hidden rounded-md bg-slate-800 px-2 py-0.5 text-xs font-medium text-cyan-300"></span>
+            </div>
+            <div class="relative flex items-center">
+              <i data-lucide="link-2" class="pointer-events-none absolute left-3.5 h-4 w-4 text-slate-400"></i>
+              <input
+                id="video-url"
+                type="url"
+                required
+                placeholder="Paste a video link (YouTube, TikTok, Instagram, X, or direct .mp4)"
+                class="w-full rounded-xl border border-slate-700/80 bg-slate-900/90 py-3.5 pl-10 pr-24 text-sm text-white placeholder-slate-500 outline-none transition focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20"
+              />
+              <div class="absolute right-2 flex items-center gap-1">
+                <button id="clear-url-btn" type="button" title="Clear URL" class="hidden rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-800 hover:text-slate-200">
+                  <i data-lucide="x" class="h-4 w-4"></i>
+                </button>
+                <button id="paste-btn" type="button" class="rounded-lg bg-slate-800 px-2.5 py-1.5 text-xs font-medium text-slate-200 transition hover:bg-slate-700">
+                  Paste
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Format & Quality Controls -->
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <span class="mb-2 block text-xs font-medium uppercase tracking-wider text-slate-400">Download Mode</span>
+              <div class="grid grid-cols-2 gap-2 rounded-xl border border-slate-800 bg-slate-900/70 p-1">
+                <button type="button" data-mode="video" class="mode-btn flex items-center justify-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-2 text-xs font-semibold text-slate-950 transition sm:text-sm">
+                  <i data-lucide="video" class="h-4 w-4"></i>
+                  <span>Video + Audio</span>
+                </button>
+                <button type="button" data-mode="audio" class="mode-btn flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium text-slate-300 transition hover:text-white sm:text-sm">
+                  <i data-lucide="music" class="h-4 w-4"></i>
+                  <span>Audio Only</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="quality-wrapper">
+              <label for="quality-select" class="mb-2 block text-xs font-medium uppercase tracking-wider text-slate-400">Video Quality (with Audio)</label>
+              <select id="quality-select" class="w-full rounded-xl border border-slate-700/80 bg-slate-900/90 px-3.5 py-2.5 text-sm text-white outline-none transition focus:border-emerald-500">
+                <option value="1080">1080p Full HD (MP4 + Audio)</option>
+                <option value="720" selected>720p HD (MP4 + Audio)</option>
+                <option value="480">480p SD (MP4 + Audio)</option>
+                <option value="max">Best Available Quality</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Backend Engine Selector -->
+          <div class="rounded-xl border border-slate-800/80 bg-slate-900/50 p-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <i data-lucide="cpu" class="h-4 w-4 text-cyan-400"></i>
+                <span class="text-xs font-medium text-slate-300">Extraction Engine</span>
+              </div>
+              <button id="toggle-engine-btn" type="button" class="text-xs font-medium text-emerald-400 hover:text-emerald-300">
+                Configure
+              </button>
+            </div>
+
+            <div id="engine-panel" class="mt-3 hidden space-y-3 border-t border-slate-800 pt-3">
+              <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                <button type="button" data-engine="netlify" class="engine-btn rounded-lg border border-emerald-500/60 bg-emerald-500/10 px-3 py-2 text-left text-xs transition">
+                  <div class="font-semibold text-emerald-300">Netlify Function</div>
+                  <div class="text-slate-400">Uses /api/download</div>
+                </button>
+                <button type="button" data-engine="custom" class="engine-btn rounded-lg border border-slate-700/80 bg-slate-900 px-3 py-2 text-left text-xs transition hover:border-slate-600">
+                  <div class="font-semibold text-slate-200">Custom API</div>
+                  <div class="text-slate-400">Self-hosted Cobalt/yt-dlp</div>
+                </button>
+                <button type="button" data-engine="direct" class="engine-btn rounded-lg border border-slate-700/80 bg-slate-900 px-3 py-2 text-left text-xs transition hover:border-slate-600">
+                  <div class="font-semibold text-slate-200">Direct Media</div>
+                  <div class="text-slate-400">Direct .mp4 / .webm URLs</div>
+                </button>
+              </div>
+
+              <div id="custom-api-wrapper" class="hidden">
+                <label for="custom-api-url" class="mb-1 block text-xs text-slate-400">Backend API Endpoint (HTTPS)</label>
+                <input
+                  id="custom-api-url"
+                  type="url"
+                  placeholder="https://your-cobalt-or-ytdlp-api.example.com/"
+                  class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500 outline-none focus:border-emerald-500"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <button
+            id="submit-btn"
+            type="submit"
+            class="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-emerald-400 to-cyan-400 px-5 py-3.5 text-sm font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:brightness-105 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <i data-lucide="arrow-down-circle" class="h-5 w-5"></i>
+            <span id="submit-label">Fetch Video with Audio</span>
+          </button>
+        </form>
+
+        <!-- Status / Error Banner -->
+        <div id="status-banner" class="mt-4 hidden rounded-xl border p-4 text-sm"></div>
+      </section>
+
+      <!-- Preview & Download Result Card -->
+      <section id="result-card" class="glass-card hidden rounded-2xl border border-slate-800/90 p-5 shadow-xl sm:p-6">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+            <h2 class="text-base font-semibold text-white">Ready to Download</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="result-audio-badge" class="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-xs font-medium text-emerald-300">
+              <i data-lucide="volume-2" class="h-3.5 w-3.5"></i>
+              Audio Included
+            </span>
+            <span id="result-format-badge" class="rounded-full bg-slate-800 px-2.5 py-0.5 text-xs font-medium text-slate-300">MP4</span>
+          </div>
+        </div>
+
+        <div id="media-preview-container" class="mb-4 overflow-hidden rounded-xl border border-slate-800 bg-black">
+          <video id="video-preview" controls playsinline class="max-h-80 w-full object-contain"></video>
+          <audio id="audio-preview" controls class="hidden w-full p-4"></audio>
+        </div>
+
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div class="min-w-0">
+            <p id="result-filename" class="truncate text-sm font-medium text-slate-200">video-download.mp4</p>
+            <p id="result-meta" class="text-xs text-slate-400">Verified stream with audio track</p>
+          </div>
+          <div class="flex shrink-0 items-center gap-2">
+            <a
+              id="download-link-btn"
+              href="#"
+              download
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-400"
+            >
+              <i data-lucide="download" class="h-4 w-4"></i>
+              <span>Download</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recent History -->
+      <section class="glass-card rounded-2xl border border-slate-800/90 p-5 sm:p-6">
+        <div class="mb-3 flex items-center justify-between">
+          <h2 class="text-sm font-semibold text-slate-200">Recent Links</h2>
+          <button id="clear-history-btn" type="button" class="text-xs text-slate-400 transition hover:text-rose-400">Clear all</button>
+        </div>
+        <div id="history-list" class="space-y-2 text-xs text-slate-400">
+          <p class="py-3 text-center text-slate-500">No downloads yet. Paste a direct .mp4 link or connect your Netlify Function backend.</p>
+        </div>
+      </section>
+
+      <!-- Legal / Usage Notice -->
+      <p class="text-center text-xs text-slate-500">
+        Only download media you own or have permission to save. DRM-protected streams are not supported.
+      </p>
+    </main>
+  </div>
+
+  <!-- Netlify Setup Modal -->
+  <div id="setup-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 p-4 backdrop-blur-sm">
+    <div class="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-2xl">
+      <div class="mb-4 flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">Deploying on Netlify with Audio Support</h3>
+        <button id="close-setup-btn" type="button" class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white">
+          <i data-lucide="x" class="h-5 w-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4 text-sm text-slate-300">
+        <p class="leading-relaxed text-slate-400">
+          Browsers cannot download YouTube, TikTok, or Instagram videos directly in static HTML because of CORS and separated video/audio streams. The included Netlify bundle solves this using a serverless proxy function at <code class="rounded bg-slate-800 px-1.5 py-0.5 text-emerald-300">/api/download</code>.
+        </p>
+
+        <div class="rounded-xl border border-slate-800 bg-slate-950 p-4">
+          <h4 class="mb-2 text-xs font-semibold uppercase tracking-wider text-emerald-400">3 Steps to Go Live on Netlify</h4>
+          <ol class="list-inside list-decimal space-y-2 text-xs leading-relaxed text-slate-300">
+            <li>Deploy the <code class="text-emerald-300">netlify-video-downloader</code> folder to Netlify (via Git or Netlify CLI).</li>
+            <li>Host a free extraction backend (such as <strong>Cobalt</strong> or a <strong>yt-dlp + ffmpeg</strong> server on Railway, Render, or a VPS) so high-res video and audio can be merged.</li>
+            <li>In Netlify Dashboard → <strong>Site configuration → Environment variables</strong>, add <code class="text-emerald-300">COBALT_API_URL</code> pointing to your backend URL.</li>
+          </ol>
+        </div>
+
+        <div>
+          <div class="mb-1.5 flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-400">netlify.toml (included in bundle)</span>
+            <button id="copy-toml-btn" type="button" class="text-xs font-medium text-emerald-400 hover:text-emerald-300">Copy</button>
+          </div>
+          <pre id="toml-code" class="overflow-x-auto rounded-xl border border-slate-800 bg-slate-950 p-3 text-xs text-cyan-300">[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/:splat"
+  status = 200</pre>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 z-50 -translate-x-1/2 translate-y-4 rounded-xl border border-slate-700 bg-slate-900 px-4 py-2.5 text-xs font-medium text-white opacity-0 shadow-xl transition-all duration-200"></div>
+
+  <script>
+    const state = {
+      mode: 'video',
+      engine: window.location.hostname.includes('netlify.app') ? 'netlify' : 'direct',
+      customApiUrl: '',
+      history: []
+    };
+
+    try {
+      const savedApi = localStorage.getItem('clipfetch_api_url');
+      if (savedApi) state.customApiUrl = savedApi;
+      const savedHistory = JSON.parse(localStorage.getItem('clipfetch_history') || '[]');
+      if (Array.isArray(savedHistory)) state.history = savedHistory;
+    } catch (_) {}
+
+    const els = {
+      form: document.getElementById('download-form'),
+      urlInput: document.getElementById('video-url'),
+      clearUrlBtn: document.getElementById('clear-url-btn'),
+      pasteBtn: document.getElementById('paste-btn'),
+      platformBadge: document.getElementById('platform-badge'),
+      modeBtns: document.querySelectorAll('.mode-btn'),
+      qualityWrapper: document.getElementById('quality-wrapper'),
+      qualitySelect: document.getElementById('quality-select'),
+      toggleEngineBtn: document.getElementById('toggle-engine-btn'),
+      enginePanel: document.getElementById('engine-panel'),
+      engineBtns: document.querySelectorAll('.engine-btn'),
+      customApiWrapper: document.getElementById('custom-api-wrapper'),
+      customApiInput: document.getElementById('custom-api-url'),
+      submitBtn: document.getElementById('submit-btn'),
+      submitLabel: document.getElementById('submit-label'),
+      statusBanner: document.getElementById('status-banner'),
+      resultCard: document.getElementById('result-card'),
+      resultAudioBadge: document.getElementById('result-audio-badge'),
+      resultFormatBadge: document.getElementById('result-format-badge'),
+      videoPreview: document.getElementById('video-preview'),
+      audioPreview: document.getElementById('audio-preview'),
+      resultFilename: document.getElementById('result-filename'),
+      resultMeta: document.getElementById('result-meta'),
+      downloadLinkBtn: document.getElementById('download-link-btn'),
+      historyList: document.getElementById('history-list'),
+      clearHistoryBtn: document.getElementById('clear-history-btn'),
+      setupModal: document.getElementById('setup-modal'),
+      openSetupBtn: document.getElementById('open-setup-btn'),
+      closeSetupBtn: document.getElementById('close-setup-btn'),
+      copyTomlBtn: document.getElementById('copy-toml-btn'),
+      tomlCode: document.getElementById('toml-code'),
+      toast: document.getElementById('toast')
+    };
+
+    function showToast(msg) {
+      els.toast.textContent = msg;
+      els.toast.classList.remove('opacity-0', 'translate-y-4');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => {
+        els.toast.classList.add('opacity-0', 'translate-y-4');
+      }, 2400);
+    }
+
+    function detectPlatform(url) {
+      try {
+        const u = new URL(url);
+        const host = u.hostname.replace(/^www\./, '').toLowerCase();
+        if (host.includes('youtube.com') || host.includes('youtu.be')) return 'YouTube';
+        if (host.includes('tiktok.com')) return 'TikTok';
+        if (host.includes('instagram.com')) return 'Instagram';
+        if (host.includes('twitter.com') || host.includes('x.com')) return 'X / Twitter';
+        if (host.includes('reddit.com') || host.includes('v.redd.it')) return 'Reddit';
+        if (host.includes('vimeo.com')) return 'Vimeo';
+        if (/\.(mp4|webm|mov|m4v|mp3|m4a|ogg)(\?|$)/i.test(u.pathname)) return 'Direct Media';
+        return host;
+      } catch (_) {
+        return '';
+      }
+    }
+
+    function isDirectMediaUrl(url) {
+      return /\.(mp4|webm|mov|m4v|mp3|m4a|ogg)(\?|$)/i.test(url);
+    }
+
+    function showBanner(type, message) {
+      const styles = {
+        error: 'border-rose-500/40 bg-rose-500/10 text-rose-200',
+        info: 'border-cyan-500/40 bg-cyan-500/10 text-cyan-200',
+        success: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-200'
+      };
+      els.statusBanner.className = `mt-4 rounded-xl border p-4 text-sm ${styles[type] || styles.info}`;
+      els.statusBanner.textContent = message;
+      els.statusBanner.classList.remove('hidden');
+    }
+
+    function hideBanner() {
+      els.statusBanner.classList.add('hidden');
+    }
+
+    function updateModeUI() {
+      els.modeBtns.forEach((btn) => {
+        const active = btn.dataset.mode === state.mode;
+        btn.className = active
+          ? 'mode-btn flex items-center justify-center gap-1.5 rounded-lg bg-emerald-500 px-3 py-2 text-xs font-semibold text-slate-950 transition sm:text-sm'
+          : 'mode-btn flex items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium text-slate-300 transition hover:text-white sm:text-sm';
+      });
+      els.qualityWrapper.classList.toggle('opacity-50', state.mode === 'audio');
+      els.qualitySelect.disabled = state.mode === 'audio';
+      els.submitLabel.textContent = state.mode === 'audio' ? 'Fetch Audio (MP3)' : 'Fetch Video with Audio';
+    }
+
+    function updateEngineUI() {
+      els.engineBtns.forEach((btn) => {
+        const active = btn.dataset.engine === state.engine;
+        btn.className = active
+          ? 'engine-btn rounded-lg border border-emerald-500/60 bg-emerald-500/10 px-3 py-2 text-left text-xs transition'
+          : 'engine-btn rounded-lg border border-slate-700/80 bg-slate-900 px-3 py-2 text-left text-xs transition hover:border-slate-600';
+      });
+      els.customApiWrapper.classList.toggle('hidden', state.engine !== 'custom');
+      els.customApiInput.value = state.customApiUrl;
+    }
+
+    function renderHistory() {
+      if (!state.history.length) {
+        els.historyList.innerHTML = '<p class="py-3 text-center text-slate-500">No downloads yet. Paste a direct .mp4 link or connect your Netlify Function backend.</p>';
+        return;
+      }
+      els.historyList.innerHTML = '';
+      state.history.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-3 rounded-xl border border-slate-800/80 bg-slate-900/70 px-3.5 py-2.5';
+        const info = document.createElement('div');
+        info.className = 'min-w-0';
+        const title = document.createElement('p');
+        title.className = 'truncate font-medium text-slate-200';
+        title.textContent = item.filename || item.sourceUrl;
+        const sub = document.createElement('p');
+        sub.className = 'truncate text-[11px] text-slate-400';
+        sub.textContent = `${item.platform || 'Media'} • ${item.mode === 'audio' ? 'Audio Only' : 'Video + Audio'}`;
+        info.append(title, sub);
+
+        const actions = document.createElement('div');
+        actions.className = 'flex shrink-0 items-center gap-2';
+        const dl = document.createElement('a');
+        dl.href = item.downloadUrl;
+        dl.target = '_blank';
+        dl.rel = 'noopener noreferrer';
+        dl.download = item.filename || '';
+        dl.className = 'rounded-lg bg-emerald-500/15 px-2.5 py-1 text-xs font-medium text-emerald-300 hover:bg-emerald-500/25';
+        dl.textContent = 'Save';
+
+        const rm = document.createElement('button');
+        rm.type = 'button';
+        rm.className = 'rounded-lg p-1 text-slate-500 hover:bg-slate-800 hover:text-rose-400';
+        rm.textContent = '×';
+        rm.addEventListener('click', () => {
+          state.history.splice(idx, 1);
+          try { localStorage.setItem('clipfetch_history', JSON.stringify(state.history)); } catch (_) {}
+          renderHistory();
+        });
+
+        actions.append(dl, rm);
+        row.append(info, actions);
+        els.historyList.appendChild(row);
+      });
+    }
+
+    function showResult({ downloadUrl, filename, platform, mode, sourceUrl }) {
+      els.resultCard.classList.remove('hidden');
+      els.resultFilename.textContent = filename;
+      els.resultMeta.textContent = `${platform} • ${mode === 'audio' ? 'Audio stream ready' : 'Video + Audio stream ready'}`;
+      els.resultFormatBadge.textContent = mode === 'audio' ? 'MP3' : 'MP4';
+      els.resultAudioBadge.classList.toggle('hidden', mode === 'audio');
+      els.downloadLinkBtn.href = downloadUrl;
+      els.downloadLinkBtn.setAttribute('download', filename);
+
+      if (mode === 'audio') {
+        els.videoPreview.classList.add('hidden');
+        els.videoPreview.removeAttribute('src');
+        els.audioPreview.classList.remove('hidden');
+        els.audioPreview.src = downloadUrl;
+      } else {
+        els.audioPreview.classList.add('hidden');
+        els.audioPreview.removeAttribute('src');
+        els.videoPreview.classList.remove('hidden');
+        els.videoPreview.src = downloadUrl;
+      }
+
+      state.history.unshift({ downloadUrl, filename, platform, mode, sourceUrl });
+      state.history = state.history.slice(0, 8);
+      try { localStorage.setItem('clipfetch_history', JSON.stringify(state.history)); } catch (_) {}
+      renderHistory();
+    }
+
+    async function handleFetch(url) {
+      hideBanner();
+      const platform = detectPlatform(url);
+
+      // Direct media URLs can be handled natively in browser
+      if (state.engine === 'direct' || isDirectMediaUrl(url)) {
+        if (!isDirectMediaUrl(url)) {
+          showBanner('error', 'Platform links (like YouTube or TikTok) require the Netlify Function + backend API. Switch Extraction Engine to "Netlify Function" or "Custom API" after deploying, or paste a direct .mp4/.webm URL.');
+          return;
+        }
+        const filename = url.split('/').pop().split('?')[0] || (state.mode === 'audio' ? 'audio.mp3' : 'video.mp4');
+        showResult({ downloadUrl: url, filename, platform: platform || 'Direct Media', mode: state.mode, sourceUrl: url });
+        showBanner('success', 'Direct media stream loaded with audio.');
+        return;
+      }
+
+      const endpoint = state.engine === 'netlify' ? '/api/download' : state.customApiUrl.trim();
+      if (!endpoint) {
+        showBanner('error', 'Please enter your HTTPS backend API URL in Extraction Engine settings.');
+        return;
+      }
+
+      els.submitBtn.disabled = true;
+      els.submitLabel.textContent = 'Extracting video & audio...';
+
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            url,
+            videoQuality: els.qualitySelect.value,
+            downloadMode: state.mode === 'audio' ? 'audio' : 'auto',
+            audioFormat: 'mp3',
+            filenameStyle: 'pretty'
+          })
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error?.code || data.error || data.message || `Server returned ${res.status}`);
+        }
+
+        const downloadUrl = data.url || data.downloadUrl;
+        if (!downloadUrl) {
+          throw new Error('No downloadable stream URL returned by the backend.');
+        }
+
+        const filename = data.filename || `${(platform || 'clip').toLowerCase()}-video.${state.mode === 'audio' ? 'mp3' : 'mp4'}`;
+        showResult({ downloadUrl, filename, platform: platform || 'Platform', mode: state.mode, sourceUrl: url });
+        showBanner('success', 'Stream ready with audio!');
+      } catch (err) {
+        showBanner('error', `Could not fetch stream: ${err.message}. Make sure this site is deployed on Netlify with COBALT_API_URL configured, or test with a direct .mp4 link.`);
+      } finally {
+        els.submitBtn.disabled = false;
+        updateModeUI();
+      }
+    }
+
+    // Event Listeners
+    els.urlInput.addEventListener('input', () => {
+      const val = els.urlInput.value.trim();
+      els.clearUrlBtn.classList.toggle('hidden', !val);
+      const platform = detectPlatform(val);
+      if (platform) {
+        els.platformBadge.textContent = platform;
+        els.platformBadge.classList.remove('hidden');
+      } else {
+        els.platformBadge.classList.add('hidden');
+      }
+    });
+
+    els.clearUrlBtn.addEventListener('click', () => {
+      els.urlInput.value = '';
+      els.clearUrlBtn.classList.add('hidden');
+      els.platformBadge.classList.add('hidden');
+      hideBanner();
+      els.urlInput.focus();
+    });
+
+    els.pasteBtn.addEventListener('click', async () => {
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text) {
+          els.urlInput.value = text.trim();
+          els.urlInput.dispatchEvent(new Event('input'));
+          showToast('Link pasted');
+        }
+      } catch (_) {
+        showToast('Press Ctrl+V / Cmd+V to paste');
+        els.urlInput.focus();
+      }
+    });
+
+    els.modeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.mode = btn.dataset.mode;
+        updateModeUI();
+      });
+    });
+
+    els.toggleEngineBtn.addEventListener('click', () => {
+      els.enginePanel.classList.toggle('hidden');
+    });
+
+    els.engineBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.engine = btn.dataset.engine;
+        updateEngineUI();
+      });
+    });
+
+    els.customApiInput.addEventListener('input', () => {
+      state.customApiUrl = els.customApiInput.value.trim();
+      try { localStorage.setItem('clipfetch_api_url', state.customApiUrl); } catch (_) {}
+    });
+
+    els.form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const url = els.urlInput.value.trim();
+      if (!url) return;
+      handleFetch(url);
+    });
+
+    els.clearHistoryBtn.addEventListener('click', () => {
+      state.history = [];
+      try { localStorage.removeItem('clipfetch_history'); } catch (_) {}
+      renderHistory();
+      showToast('History cleared');
+    });
+
+    els.openSetupBtn.addEventListener('click', () => {
+      els.setupModal.classList.remove('hidden');
+      els.setupModal.classList.add('flex');
+    });
+
+    els.closeSetupBtn.addEventListener('click', () => {
+      els.setupModal.classList.add('hidden');
+      els.setupModal.classList.remove('flex');
+    });
+
+    els.setupModal.addEventListener('click', (e) => {
+      if (e.target === els.setupModal) {
+        els.setupModal.classList.add('hidden');
+        els.setupModal.classList.remove('flex');
+      }
+    });
+
+    els.copyTomlBtn.addEventListener('click', async () => {
+      const text = els.tomlCode.textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('Copied netlify.toml');
+      } catch (_) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('Copied netlify.toml');
+      }
+    });
+
+    // Init
+    updateModeUI();
+    updateEngineUI();
+    renderHistory();
+    if (window.lucide) lucide.createIcons();
+  </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "name": "clipfetch-netlify-downloader",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Netlify-ready video and audio downloader frontend with serverless proxy function",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
